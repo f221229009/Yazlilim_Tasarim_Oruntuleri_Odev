@@ -1,26 +1,34 @@
+from abc import ABC, abstractmethod
 
-class NotificationService:
-    def send_notification(self, notification_type, message, receiver):
+class Notification(ABC):
+    @abstractmethod
+    def send(self, message, receiver):
+        pass
 
-        if notification_type == "email":
-            print(f"{receiver} kişisine e-posta gönderiliyor..")
-            print(f"İçerik: {message}")
-            print("E-posta başarıyla gönderildi.\n")
+class EmailNotification(Notification):
+    def send(self, message, receiver):
+        print(f"{receiver} kişisine e-posta gönderiliyor..\nİçerik: {message}\n")
 
-        elif notification_type == "sms":
-            print(f"{receiver} telefon numarasına SMS gönderiliyor..")
-            print(f"İçerik: {message}")
-            print("SMS başarıyla gönderildi.\n")
-        
-        elif notification_type == "push":
-            print(f"{receiver} cihaz ID'sine push gönderiliyor..")
-            print(f"İçerik: {message}")
-            print("Push başarıyla gönderildi.\n")
-        
+class SMSNotification(Notification):
+    def send(self, message, receiver):
+        print(f"{receiver} telefon numarasına SMS gönderiliyor..\nİçerik: {message}\n")
+
+class PushNotification(Notification):
+    def send(self, message, receiver):
+        print(f"{receiver} cihaz ID'sine push gönderiliyor..\nİçerik: {message}\n")
+
+class NotificationFactory:
+    @staticmethod
+    def create_notification(notification_type) -> Notification:
+        if notification_type.lower() == "email":
+            return EmailNotification()
+        elif notification_type.lower() == "sms":
+            return SMSNotification()
+        elif notification_type.lower() == "push":
+            return PushNotification()
         else:
-            print("Hata")
+            raise ValueError(f"Bilinmeyen bildirim tipi: {notification_type}")
 
 if __name__ == "__main__":
-    service = NotificationService()
-    service.send_notification("email", "Deneme", "deneme@email.com")
-    service.send_notification("sms", "Deneme", "+901234567890")
+    notifier = NotificationFactory.create_notification("email")
+    notifier.send("Deneme", "deneme@email.com")
