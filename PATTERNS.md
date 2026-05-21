@@ -16,3 +16,15 @@
 - Nerede Kullanıldı: Gönderilen bildirimlerin içeriğini çalışma zamanında şifrelemek amacıyla `EncryptedNotificationDecorator` sınıfında kullanıldı.
 - Neden Kullanıldı: Tüm bildirim sınıflarının içine tek tek şifreleme kodu yazmak yerine, istenilen bildirimi dinamik olarak şifreleme özelliğiyle sarmallayabilmek için seçildi.
 - Ne Kazandırdı: Alt sınıfları şişirmeden, Open/Closed prensibine uygun şekilde yeni yapısal özellikler eklendi.
+
+# Faz 3: Behavioral Örüntüler
+
+# 1. Strategy Pattern
+- Nerede Kullanıldı: Gönderim önceliklerine göre (`EconomyStrategy`, `FastTrackStrategy`) kanal seçim mekanizmasında kullanıldı.
+- Neden Kullanıldı: Çalışma zamanında kullanıcının bütçe veya hız tercihine göre uygulamanın esnek davranmasını sağlamak amacıyla seçildi.
+- Ne Kazandırdı: OCP Prensibine tam uyum sağlandı; gelecekte eklenecek yeni gönderim modları için mevcut kodlar asla değişmeyecektir.
+
+# 2. Command Pattern
+- Nerede Kullanıldı: İsteklerin bir işlem kuyruğuna alınması sürecinde `SendNotificationCommand` ve `NotificationQueueManager` sınıflarında uygulandı.
+- Neden Kullanıldı: Bildirimlerin doğrudan gitmesi yerine bellekte nesneleştirilerek sıraya sokulabilmesi (Queue) amacıyla seçildi.
+- Ne Kazandırdı: Gönderim istekleri ile gönderimi yapan somut yapılar tamamen birbirinden bağımsız hale getirildi.

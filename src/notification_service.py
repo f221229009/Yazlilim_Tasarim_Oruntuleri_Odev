@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import List
 
 class Notification(ABC):
     @abstractmethod
@@ -20,20 +21,18 @@ class SMSAPI:
 class SMSAdapter(Notification):
     def __init__(self):
         self.api = SMSAPI()
-
     def send(self, message, receiver):
         self.api.send_sms(phone_number=receiver, text_content=message)
 
 class NotificationDecorator(Notification):
     def __init__(self, wrapped_notification: Notification):
         self._wrapped = wrapped_notification
-
     def send(self, message, receiver):
         self._wrapped.send(message, receiver)
 
 class EncryptedNotificationDecorator(NotificationDecorator):
     def send(self, message, receiver):
-        encrypted_message = f"🔒 [ŞİFRELİ DATA]: {message[::-1]}"
+        encrypted_message = f"Şifreli Data: {message[::-1]}"
         super().send(encrypted_message, receiver)
 
 class NotificationFactory:
@@ -48,11 +47,55 @@ class NotificationFactory:
         else:
             raise ValueError(f"Bilinmeyen bildirim tipi: {notification_type}")
 
-if __name__ == "__main__":
-    sms = NotificationFactory.create_notification("sms")
-    sms.send("Deneme", "+901234567890")
+class SendingStrategy(ABC):
+    @abstractmethod
+    def pick_channel(self) -> str:
+        pass
 
-    raw_email = NotificationFactory.create_notification("email")
-    secure_email = EncryptedNotificationDecorator(raw_email)
-    
-    secure_email.send("Deneme", "deneme@email.com")
+class EconomyStrategy(SendingStrategy):
+    def pick_channel(self) -> str:
+        return "email"
+
+class FastTrackStrategy(SendingStrategy):
+    def pick_channel(self) -> str:
+        return "sms"
+
+class Command(ABC):
+    @abstractmethod
+    def execute(self):
+        pass
+
+class SendNotificationCommand(Command):
+    def __init__(self, strategy: SendingStrategy, message: str, receiver: str):
+        self.strategy = strategy
+        self.message = message
+        self.receiver = receiver
+
+    def execute(self):
+        channel_type = self.strategy.pick_channel()
+        notifier = NotificationFactory.create_notification(channel_type)
+        notifier.send(self.message, self.receiver)
+
+class NotificationQueueManager:
+    def __init__(self):
+        self._queue: List[Command] = []
+
+    def add_to_queue(self, command: Command):
+        self._queue.append(command)
+
+    def process_buffer(self):
+        print(f"\nKuyruk İşleniyor: {len(self._queue)} adet bildirim")
+        for command in self._queue:
+            command.execute()
+        self._queue.clear()
+
+if __name__ == "__main__":
+    queue_manager = NotificationQueueManager()
+
+    cmd1 = SendNotificationCommand(EconomyStrategy(), "Sisteme hoş geldiniz", "deneme@email.com")
+    queue_manager.add_to_queue(cmd1)
+
+    cmd2 = SendNotificationCommand(FastTrackStrategy(), "Hesabınıza şüpheli giriş tespit edildi", "+901234567890")
+    queue_manager.add_to_queue(cmd2)
+
+    queue_manager.process_buffer()
